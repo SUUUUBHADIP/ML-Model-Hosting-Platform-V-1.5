@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">Registration</p>
+    <h1>Create Account</h1>
+    <p>Set up your local user profile to manage model hosting pipelines.</p>
+</div>
+
+<div class="card narrow">
+    <h2>Account Details</h2>
+    <p>Choose a unique username and a password to initialize your account.</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="username">Desired Username</label>
+            <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                placeholder="e.g. researcher_01" 
+                required 
+                autofocus
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="••••••••" 
+                required
+            >
+        </div>
+
+        <button type="submit">Create Account ◈</button>
+    </form>
+
+    <div class="note" style="margin-top: 20px;">
+        Already have an account? 
+        <a href="{{ url_for('login') }}">Sign in here</a>.
+    </div>
+</div>
+{% endblock %}

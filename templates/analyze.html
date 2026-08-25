@@ -1,0 +1,658 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <p class="eyebrow">02 / Dataset Analysis</p>
+
+    <h1>Understand your dataset.</h1>
+
+    <p>
+        Explore the structure, statistics, relationships, and quality
+        of your uploaded CSV before training a model.
+    </p>
+
+</div>
+
+
+<!-- =========================================================
+     DATASET OVERVIEW
+     ========================================================= -->
+
+<div class="metrics">
+
+    <div class="metric">
+        <span>Rows</span>
+        <strong>{{ rows }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Columns</span>
+        <strong>{{ columns }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Numeric</span>
+        <strong>{{ numeric_columns|length }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Categorical</span>
+        <strong>{{ categorical_columns|length }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Missing</span>
+        <strong>{{ total_missing }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Duplicates</span>
+        <strong>{{ duplicate_rows }}</strong>
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     DATA QUALITY
+     ========================================================= -->
+
+<div class="card" style="margin-bottom: 18px;">
+
+    <h2>Data Quality</h2>
+
+    {% if total_missing == 0 and duplicate_rows == 0 %}
+
+        <p>
+            No missing values or duplicate rows were detected.
+        </p>
+
+    {% else %}
+
+        {% if total_missing > 0 %}
+
+            <p>
+                <strong>{{ total_missing }}</strong>
+                missing value{% if total_missing != 1 %}s{% endif %}
+                detected.
+            </p>
+
+            <div class="tags">
+
+                {% for column, count in missing_values.items() %}
+
+                    <span>
+                        {{ column }}: {{ count }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        {% if duplicate_rows > 0 %}
+
+            <p>
+                <strong>{{ duplicate_rows }}</strong>
+                duplicate row{% if duplicate_rows != 1 %}s{% endif %}
+                detected.
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     AUTOMATIC DATA CLEANING
+     ========================================================= -->
+
+<div class="card" style="margin-bottom: 18px;">
+
+    <h2>Automatic Data Cleaning</h2>
+
+    <p>
+        Missing values can be automatically handled using statistical
+        methods appropriate for each column.
+    </p>
+
+
+    {% if total_missing > 0 %}
+
+        <form method="POST"
+              action="{{ url_for('analyze_clean') }}">
+
+            <button type="submit">
+                Clean Missing Values
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <div class="tags">
+
+            <span>
+                Dataset already contains no missing values.
+            </span>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     CLEANING REPORT
+     ========================================================= -->
+
+{% if cleaning_report is defined %}
+
+<div class="card" style="margin-bottom: 18px;">
+
+    <h2>Cleaning Report</h2>
+
+    <p>
+        The original dataset was left unchanged.
+        A cleaned copy was created for later use.
+    </p>
+
+
+    <div class="log">
+
+        <div class="log-row log-head">
+
+            <div>Column</div>
+
+            <div>Type</div>
+
+            <div>Missing</div>
+
+            <div>Strategy</div>
+
+            <div>Replacement</div>
+
+        </div>
+
+
+        {% for item in cleaning_report %}
+
+        <div class="log-row">
+
+            <div class="log-model">
+                {{ item.column }}
+            </div>
+
+            <div>
+                {{ item.type }}
+            </div>
+
+            <div>
+                {{ item.missing }}
+            </div>
+
+            <div>
+                {{ item.strategy }}
+            </div>
+
+            <div>
+                {{ item.value }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="note" style="margin-top: 18px;">
+
+        <strong>Cleaning complete.</strong>
+
+        {{ cleaned_rows }} rows were processed.
+
+        Remaining missing values:
+
+        <strong>{{ cleaned_missing }}</strong>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- =========================================================
+     CORRELATION EXPLORER
+     ========================================================= -->
+
+<div class="card" style="margin-bottom: 18px;">
+
+    <h2>Correlation Explorer</h2>
+
+    <p>
+        Select two numerical columns to examine how strongly they
+        are related.
+    </p>
+
+
+    {% if numeric_columns|length >= 2 %}
+
+        <form method="POST"
+              action="{{ url_for('analyze_correlation') }}">
+
+            <div class="grid">
+
+                <div>
+
+                    <label for="x_column">
+                        X Axis
+                    </label>
+
+                    <select name="x_column"
+                            id="x_column">
+
+                        {% for column in numeric_columns %}
+
+                            <option value="{{ column }}"
+                                {% if selected_x is defined
+                                      and selected_x == column %}
+                                    selected
+                                {% endif %}>
+
+                                {{ column }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label for="y_column">
+                        Y Axis
+                    </label>
+
+                    <select name="y_column"
+                            id="y_column">
+
+                        {% for column in numeric_columns %}
+
+                            <option value="{{ column }}"
+                                {% if selected_y is defined
+                                      and selected_y == column %}
+                                    selected
+                                {% endif %}>
+
+                                {{ column }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit">
+                Analyze Relationship
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <p>
+                At least two numerical columns are required
+                for correlation analysis.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     CORRELATION RESULTS
+     ========================================================= -->
+
+{% if pearson is defined %}
+
+    <div class="metrics">
+
+        <div class="metric">
+
+            <span>Pearson</span>
+
+            <strong>
+                {{ "%.3f"|format(pearson) }}
+            </strong>
+
+        </div>
+
+
+        <div class="metric">
+
+            <span>Spearman</span>
+
+            <strong>
+                {{ "%.3f"|format(spearman) }}
+            </strong>
+
+        </div>
+
+
+        <div class="metric">
+
+            <span>Valid Rows</span>
+
+            <strong>
+                {{ correlation_count }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <div class="card" style="margin-bottom: 18px;">
+
+        <h2>Relationship</h2>
+
+        <p>
+
+            <strong>{{ selected_x }}</strong>
+
+            vs
+
+            <strong>{{ selected_y }}</strong>
+
+        </p>
+
+
+        <div class="tags">
+
+            <span>
+                {{ interpretation }}
+            </span>
+
+        </div>
+
+
+        <div class="note">
+
+            Correlation describes the strength and direction
+            of a relationship between two variables.
+
+            It does not by itself prove that one variable
+            causes the other.
+
+        </div>
+
+    </div>
+
+
+    <div class="card" style="margin-bottom: 18px;">
+
+        <h2>Scatter Plot</h2>
+
+        <div id="correlation-chart"></div>
+
+    </div>
+
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <script>
+
+        const scatterData = {{ scatter_data | tojson }};
+
+        const xValues = scatterData.map(
+            point => point.x
+        );
+
+        const yValues = scatterData.map(
+            point => point.y
+        );
+
+
+        const trace = {
+
+            x: xValues,
+
+            y: yValues,
+
+            mode: "markers",
+
+            type: "scatter",
+
+            marker: {
+                size: 7
+            }
+
+        };
+
+
+        const layout = {
+
+            xaxis: {
+                title: {{ selected_x | tojson }}
+            },
+
+            yaxis: {
+                title: {{ selected_y | tojson }}
+            },
+
+            margin: {
+                t: 20,
+                r: 20,
+                b: 60,
+                l: 60
+            },
+
+            paper_bgcolor: "transparent",
+
+            plot_bgcolor: "transparent"
+
+        };
+
+
+        Plotly.newPlot(
+
+            "correlation-chart",
+
+            [trace],
+
+            layout,
+
+            {
+                responsive: true,
+                displaylogo: false
+            }
+
+        );
+
+    </script>
+
+{% endif %}
+
+
+<!-- =========================================================
+     COLUMN INFORMATION
+     ========================================================= -->
+
+<div class="card" style="margin-bottom: 18px;">
+
+    <h2>Columns</h2>
+
+    <div class="tags">
+
+        {% for column in column_info %}
+
+            <span>
+
+                {{ column.name }}
+
+                ·
+
+                {{ column.dtype }}
+
+            </span>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     NUMERICAL STATISTICS
+     ========================================================= -->
+
+<div class="card">
+
+    <h2>Numerical Statistics</h2>
+
+
+    {% if statistics %}
+
+        <div class="log">
+
+            <div class="log-row log-head">
+
+                <div>Column</div>
+
+                <div>Mean</div>
+
+                <div>Median</div>
+
+                <div>Std</div>
+
+                <div>Range</div>
+
+            </div>
+
+
+            {% for stat in statistics %}
+
+                <div class="log-row">
+
+                    <div class="log-model">
+                        {{ stat.name }}
+                    </div>
+
+                    <div>
+                        {% if stat.mean is not none %}
+                            {{ "%.3f"|format(stat.mean) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        {% if stat.median is not none %}
+                            {{ "%.3f"|format(stat.median) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        {% if stat.std is not none %}
+                            {{ "%.3f"|format(stat.std) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        {% if stat.min is not none and stat.max is not none %}
+                            {{ "%.3f"|format(stat.min) }}
+                            →
+                            {{ "%.3f"|format(stat.max) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <p>
+                No numerical columns were found.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="subnav" style="margin-bottom: 20px; display: flex; gap: 10px;">
+    <a href="{{ url_for('analyze') }}" class="button small">Overview</a>
+    <a href="{{ url_for('analyze_distribution') }}" class="button secondary small">Distribution & Moments</a>
+</div>
+
+
+<!-- =========================================================
+     INDIVIDUAL COLUMN DETAILS
+     ========================================================= -->
+
+<div class="grid" style="margin-top: 18px;">
+
+    {% for column in column_info %}
+
+        <div class="card">
+
+            <h2>{{ column.name }}</h2>
+
+            <p>
+                Type:
+                <strong>{{ column.dtype }}</strong>
+            </p>
+
+            <p>
+                Unique values:
+                <strong>{{ column.unique }}</strong>
+            </p>
+
+            <p>
+                Missing:
+                <strong>{{ column.missing }}</strong>
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,985 @@
+/* =========================================================
+   ML Hosting Platform — "Lab Notebook" design system
+   ========================================================= */
+
+:root {
+  --bg: #F3F6F2;
+  --surface: #FFFFFF;
+  --surface-2: #ECF1EA;
+  --grid-line: #DCE4DA;
+  --border: #C9D3C6;
+  --border-strong: #9FAE9A;
+
+  --ink: #10201A;
+  --ink-dim: #55655A;
+  --ink-faint: #8A988C;
+
+  --accent: #0E7A63;
+  --accent-ink: #0A5C4A;
+  --accent-soft: #E1F0EA;
+
+  --accent-warm: #C08A1E;
+  --accent-warm-soft: #F7ECD3;
+
+  --danger: #B23B2E;
+  --danger-soft: #F6E4E0;
+
+  --radius: 8px;
+
+  --font-mono:
+    'IBM Plex Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+
+  --font-sans:
+    'IBM Plex Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+
+  --shadow-card:
+    0 1px 2px rgba(16, 32, 26, 0.04),
+    0 2px 10px rgba(16, 32, 26, 0.04);
+
+  /* Shared hover/focus fade transition (used by .pipeline-step a and .history-link) */
+  --transition-fade:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  /* Cursor position — updated by JavaScript */
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+/* =========================================================
+   Global
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* =========================================================
+    Graph-Paper Cursor Effect
+   ========================================================= */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(55, 72, 62, 0.65) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(55, 72, 62, 0.65) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image:
+    radial-gradient(
+      circle 220px at var(--mouse-x) var(--mouse-y),
+      black 0%,
+      black 40%,
+      rgba(0, 0, 0, 0.8) 55%,
+      rgba(0, 0, 0, 0.35) 75%,
+      transparent 100%
+    );
+  -webkit-mask-image:
+    radial-gradient(
+      circle 220px at var(--mouse-x) var(--mouse-y),
+      black 0%,
+      black 40%,
+      rgba(0, 0, 0, 0.8) 55%,
+      rgba(0, 0, 0, 0.35) 75%,
+      transparent 100%
+    );
+}
+
+/* Keep UI above cursor effect */
+
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+   Container
+   ========================================================= */
+
+.container {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* =========================================================
+   Links
+   ========================================================= */
+
+a {
+  color: var(--accent-ink);
+}
+
+/* =========================================================
+   Header
+   ========================================================= */
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 24px;
+}
+
+/* =========================================================
+   Brand
+   ========================================================= */
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--accent);
+  border-radius: 5px;
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  transform: rotate(0deg);
+}
+
+/* =========================================================
+   Navigation Right Side
+   ========================================================= */
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   Pipeline
+   ========================================================= */
+
+.pipeline {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.pipeline-step a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--ink-dim);
+  transition: var(--transition-fade);
+}
+
+.pipeline-step a:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-dim);
+  background: var(--surface);
+}
+
+.step-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+
+/* =========================================================
+   Pipeline States
+   ========================================================= */
+
+.pipeline-step.is-complete .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pipeline-step.is-complete .step-label {
+  color: var(--accent-ink);
+}
+
+.pipeline-step.is-current a {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.pipeline-step.is-current .step-num {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* =========================================================
+   Pipeline Connectors
+   ========================================================= */
+
+.pipeline-connector {
+  width: 28px;
+  height: 1.5px;
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--border-strong) 0 4px,
+      transparent 4px 8px
+    );
+  background-size: 8px 1.5px;
+  background-repeat: repeat-x;
+  margin: 0 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.pipeline-connector.is-active {
+  background-image: none;
+  background-color: var(--accent);
+}
+
+.pipeline-connector.is-active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.9),
+      transparent
+    );
+  animation: flow 2.6s ease-in-out infinite;
+}
+
+@keyframes flow {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* =========================================================
+   History Navigation
+   ========================================================= */
+
+.history-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: var(--transition-fade);
+}
+
+.history-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.history-link.is-current {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* =========================================================
+   Creator Credit
+   ========================================================= */
+
+.creator-credit {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--accent-ink);
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+/* =========================================================
+   Layout
+   ========================================================= */
+
+main {
+  flex: 1;
+  padding: 40px 24px 64px;
+}
+
+.hero {
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 10px;
+}
+
+.hero h1 {
+  font-size: 2.15rem;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+
+.hero p {
+  color: var(--ink-dim);
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.page-heading {
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  font-size: 1.7rem;
+  margin: 0 0 8px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.page-heading p {
+  color: var(--ink-dim);
+  margin: 0;
+}
+
+.page-heading strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+/* =========================================================
+   Grid
+   ========================================================= */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+/* =========================================================
+   Cards
+   ========================================================= */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+.card h2 {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.card p {
+  margin: 0 0 12px;
+  color: var(--ink-dim);
+  font-size: 0.94rem;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+}
+
+.card.narrow {
+  max-width: 460px;
+}
+
+/* =========================================================
+   Card Corner Marks
+   ========================================================= */
+
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid var(--border-strong);
+  border-left: 1.5px solid var(--border-strong);
+  top: -1px;
+  left: -1px;
+  opacity: 0.55;
+}
+
+.card::after {
+  top: auto;
+  left: auto;
+  bottom: -1px;
+  right: -1px;
+  border-top: none;
+  border-left: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-right: 1.5px solid var(--border-strong);
+}
+
+/* =========================================================
+   Forms
+   ========================================================= */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: -6px;
+}
+
+input[type="file"],
+input[type="number"],
+input[type="text"],
+select {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  width: 100%;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input[type="file"] {
+  padding: 9px 10px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+button,
+.button {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 11px 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  transition:
+    background-color 0.15s ease,
+    transform 0.05s ease;
+}
+
+button:hover,
+.button:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+
+button:active,
+.button:active {
+  transform: translateY(1px);
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--accent-ink);
+}
+
+.button.secondary:hover {
+  background: var(--accent-soft);
+}
+
+/* =========================================================
+   Notes
+   ========================================================= */
+
+.note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--accent-warm-soft);
+  border: 1px solid #E4CE99;
+  border-left: 3px solid var(--accent-warm);
+  border-radius: 6px;
+  font-size: 0.88rem;
+  color: #6B4E12;
+}
+
+.note code {
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+/* =========================================================
+   Tags
+   ========================================================= */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tags span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--ink-dim);
+}
+
+/* =========================================================
+   Flash Messages
+   ========================================================= */
+
+.flash {
+  font-size: 0.9rem;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ink-dim);
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+
+/* =========================================================
+   Metrics
+   ========================================================= */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.metric span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+
+.metric strong {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+/* =========================================================
+   Prediction Result
+   ========================================================= */
+
+.prediction {
+  margin-top: 20px;
+  padding: 18px;
+  background: var(--accent-soft);
+  border: 1px solid #B9DDD1;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prediction span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.prediction strong {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+/* =========================================================
+   Dataset Training Choices
+   ========================================================= */
+
+.dataset-choice {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--ink);
+}
+
+.choice input {
+  margin-top: 4px;
+  width: auto;
+}
+
+.choice span {
+  display: grid;
+  gap: 4px;
+}
+
+.choice strong {
+  font-family: var(--font-mono);
+}
+
+.choice small {
+  color: var(--ink-dim);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.choice.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   History Log
+   ========================================================= */
+
+.log {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 110px 1fr 90px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-row:last-child {
+  border-bottom: none;
+}
+
+.log-row.log-head {
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.log-timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+}
+
+.log-model {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.log-model span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.log-type {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.log-type.classification {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.log-type.regression {
+  background: var(--accent-warm-soft);
+  color: #7A5A0F;
+}
+
+.log-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
+
+.log-metrics strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.log-rows {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-dim);
+  text-align: right;
+}
+
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ink-faint);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.history-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.button.danger {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.button.danger:hover {
+  background: var(--danger-soft);
+}
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 24px;
+  background: var(--surface);
+}
+
+footer .container {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .log-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .log-row.log-head {
+    display: none;
+  }
+
+  .log-rows {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: 1.6rem;
+  }
+
+  .step-label {
+    display: none;
+  }
+
+  .pipeline-connector {
+    width: 14px;
+  }
+
+  .nav {
+    padding: 12px 16px;
+  }
+
+  .nav-right {
+    gap: 6px;
+  }
+}
+
+/* =========================================================
+   Reduced Motion
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-connector.is-active::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* =========================================================
+   Touch Devices
+   ========================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+  body::before {
+    display: none;
+  }
+}

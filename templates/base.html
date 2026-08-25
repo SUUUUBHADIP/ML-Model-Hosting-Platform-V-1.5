@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ML Model Hosting Platform</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+
+<header>
+    <div class="container nav">
+
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">◈</span>
+            ML Hosting Platform
+        </a>
+
+        <div class="nav-right">
+
+            <ol class="pipeline">
+
+                <!-- 01 — Upload -->
+                <li class="pipeline-step
+                    {{ 'is-complete' if dataset_exists else '' }}
+                    {{ 'is-current' if request.endpoint == 'index' else '' }}">
+
+                    <a href="{{ url_for('index') }}">
+                        <span class="step-num">01</span>
+                        <span class="step-label">Upload</span>
+                    </a>
+
+                </li>
+
+                <li class="pipeline-connector
+                    {{ 'is-active' if dataset_exists else '' }}">
+                </li>
+
+
+                <!-- 02 — Analyze -->
+                <li class="pipeline-step
+                    {{ 'is-complete' if dataset_exists and request.endpoint != 'analyze' else '' }}
+                    {{ 'is-current' if request.endpoint == 'analyze' else '' }}">
+
+                    <a href="/analyze">
+                        <span class="step-num">02</span>
+                        <span class="step-label">Analyze</span>
+                    </a>
+
+                </li>
+
+                <li class="pipeline-connector
+                    {{ 'is-active' if dataset_exists else '' }}">
+                </li>
+
+
+                <!-- 03 — Train -->
+                <li class="pipeline-step
+                    {{ 'is-complete' if model_trained else '' }}
+                    {{ 'is-current' if request.endpoint == 'train' else '' }}">
+
+                    <a href="{{ url_for('train') }}">
+                        <span class="step-num">03</span>
+                        <span class="step-label">Train</span>
+                    </a>
+
+                </li>
+
+                <li class="pipeline-connector
+                    {{ 'is-active' if model_trained else '' }}">
+                </li>
+
+
+                <!-- 04 — Predict -->
+                <li class="pipeline-step
+                    {{ 'is-current' if request.endpoint == 'predict' else '' }}">
+
+                    <a href="{{ url_for('predict') }}">
+                        <span class="step-num">04</span>
+                        <span class="step-label">Predict</span>
+                    </a>
+
+                </li>
+
+            </ol>
+
+
+            <!-- History -->
+            <a
+                class="history-link
+                    {{ 'is-current' if request.endpoint == 'history' else '' }}"
+                href="{{ url_for('history') }}"
+            >
+                History
+            </a>
+
+
+            <!-- Creator -->
+            <span class="creator-credit">
+                by Captain I
+            </span>
+
+        </div>
+    </div>
+</header>
+
+
+<main class="container">
+
+    {% with messages = get_flashed_messages() %}
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="flash">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    {% block content %}{% endblock %}
+
+</main>
+
+
+<footer>
+    <div class="container">
+        Second-Year Data Science Project
+    </div>
+</footer>
+
+
+<!-- =====================================================
+     Cursor tracking
+     ===================================================== -->
+
+<script>
+    document.addEventListener("mousemove", function (event) {
+
+        document.documentElement.style.setProperty(
+            "--mouse-x",
+            event.clientX + "px"
+        );
+
+        document.documentElement.style.setProperty(
+            "--mouse-y",
+            event.clientY + "px"
+        );
+
+    });
+</script>
+
+</body>
+</html>

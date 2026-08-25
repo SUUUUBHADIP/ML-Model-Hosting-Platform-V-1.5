@@ -1,0 +1,21 @@
+[
+  {
+    "id": "dcfa67ac1c",
+    "trained_at": "2026-08-24T13:17:50+00:00",
+    "model_name": "Gradient Boosting",
+    "problem_type": "regression",
+    "target": "outdoor_time_hours",
+    "metrics": {
+      "MAE": 0.8738,
+      "RMSE": 1.0677,
+      "R\u00b2 Score": 0.0266
+    },
+    "rows": 200,
+    "train_rows": 160,
+    "test_rows": 40,
+    "test_size_used": 0.2,
+    "feature_count": 6,
+    "dataset_used": "original",
+    "user_id": 1
+  }
+]

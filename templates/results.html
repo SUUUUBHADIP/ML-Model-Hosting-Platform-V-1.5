@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">TRAINING COMPLETE</p>
+    <h1>{{ metadata.model_name }}</h1>
+    <p>{{ metadata.problem_type|title }} model predicting <strong>{{ metadata.target }}</strong>.</p>
+</div>
+
+<section class="metrics">
+    {% for name, value in metadata.metrics.items() %}
+    <div class="metric">
+        <span>{{ name }}</span>
+        <strong>{{ value }}</strong>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="card">
+        <h2>Dataset</h2>
+        <p>Total rows &mdash; {{ metadata.rows }}</p>
+        <p>Training rows &mdash; {{ metadata.train_rows }}</p>
+        <p>Testing rows &mdash; {{ metadata.test_rows }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Features</h2>
+        <div class="tags">
+        {% for feature in metadata.features %}
+            <span>{{ feature }}</span>
+        {% endfor %}
+        </div>
+    </div>
+</section>
+
+<a class="button" href="{{ url_for('predict') }}">Make a prediction →</a>
+{% endblock %}

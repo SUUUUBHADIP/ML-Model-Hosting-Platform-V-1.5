@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <p class="eyebrow">03 / Model Training</p>
+
+    <h1>Train a model.</h1>
+
+    <p>
+        Select your target, model, and training dataset.
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <form method="POST">
+
+
+        <!-- =================================================
+             DATASET
+             ================================================= -->
+
+        <h2>Training Dataset</h2>
+
+        <p>
+            Choose which version of the dataset should be used
+            for training.
+        </p>
+
+
+        <div class="dataset-choice">
+
+
+            <!-- ORIGINAL -->
+
+            <label class="choice">
+
+                <input
+                    type="radio"
+                    name="dataset_choice"
+                    value="original"
+                    checked
+                >
+
+                <span>
+
+                    <strong>
+                        Original dataset
+                    </strong>
+
+                    <small>
+                        Use the uploaded CSV exactly as it was uploaded.
+                    </small>
+
+                </span>
+
+            </label>
+
+
+            <!-- CLEANED -->
+
+            <label class="choice
+                {% if not cleaned_exists %}
+                    is-disabled
+                {% endif %}
+            ">
+
+                <input
+                    type="radio"
+                    name="dataset_choice"
+                    value="cleaned"
+                    {% if not cleaned_exists %}
+                        disabled
+                    {% endif %}
+                >
+
+                <span>
+
+                    <strong>
+                        Cleaned dataset
+                    </strong>
+
+                    <small>
+
+                        {% if cleaned_exists %}
+
+                            Use the automatically cleaned dataset
+                            from the Analyze page.
+
+                        {% else %}
+
+                            No cleaned dataset exists yet.
+                            Go to Analyze and clean the dataset first.
+
+                        {% endif %}
+
+                    </small>
+
+                </span>
+
+            </label>
+
+
+        </div>
+
+
+        <!-- =================================================
+             TARGET
+             ================================================= -->
+
+        <h2 style="margin-top: 28px;">
+            Target Column
+        </h2>
+
+        <label for="target">
+            What should the model predict?
+        </label>
+
+
+        <select
+            name="target"
+            id="target"
+            required
+        >
+
+            {% for column in columns %}
+
+                <option value="{{ column }}">
+                    {{ column }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- =================================================
+             MODEL
+             ================================================= -->
+
+        <h2 style="margin-top: 28px;">
+            Model
+        </h2>
+
+        <label for="model">
+            Select a model
+        </label>
+
+
+        <select
+            name="model"
+            id="model"
+            required
+        >
+
+            <option value="Random Forest">
+                Random Forest
+            </option>
+
+            <option value="Logistic Regression">
+                Logistic Regression
+            </option>
+
+            <option value="Linear Regression">
+                Linear Regression
+            </option>
+            <option value="Gradient Boosting">  
+                Gradient Boosting
+            </option>
+
+        </select>
+
+
+        <!-- =================================================
+             TEST SIZE
+             ================================================= -->
+
+        <h2 style="margin-top: 28px;">
+            Test Size
+        </h2>
+
+        <label for="test_size">
+
+            Percentage of data reserved for testing
+
+        </label>
+
+
+        <input
+            type="number"
+            id="test_size"
+            name="test_size"
+            value="0.2"
+            min="0.05"
+            max="0.5"
+            step="0.05"
+        >
+
+
+        <!-- =================================================
+             DATASET INFO
+             ================================================= -->
+
+        <div class="note" style="margin-top: 24px;">
+
+            Dataset contains
+
+            <strong>{{ rows }}</strong>
+
+            rows and
+
+            <strong>{{ columns|length }}</strong>
+
+            columns.
+
+        </div>
+
+
+        <!-- =================================================
+             SUBMIT
+             ================================================= -->
+
+        <button
+            type="submit"
+            style="margin-top: 24px;"
+        >
+            Train Model
+        </button>
+
+
+    </form>
+
+</div>
+
+{% endblock %}

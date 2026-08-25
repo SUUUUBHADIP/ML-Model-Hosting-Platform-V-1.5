@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">TRAINING LOG</p>
+    <h1>History</h1>
+    <p>Every model trained in this session, most recent first.</p>
+</div>
+
+{% if records %}
+<section class="log">
+    <div class="log-row log-head" style="grid-template-columns: 1.5fr 2fr 1fr 2fr 1.5fr;">
+        <span>Trained at</span>
+        <span>Model & Target</span>
+        <span>Type</span>
+        <span>Metrics</span>
+        <span>Actions</span>
+    </div>
+    {% for r in records %}
+    <div class="log-row" style="grid-template-columns: 1.5fr 2fr 1fr 2fr 1.5fr; align-items: center;">
+        <span class="log-timestamp">{{ r.trained_at }}</span>
+        <span class="log-model">{{ r.model_name }}<br><small>Target: {{ r.target }}</small></span>
+        <span class="log-type {{ r.problem_type }}">{{ r.problem_type|title }}</span>
+        <span class="log-metrics">
+            {% for name, value in r.metrics.items() %}
+                <span>{{ name }}: <strong>{{ value }}</strong></span><br>
+            {% endfor %}
+        </span>
+        <span class="log-actions" style="display: flex; gap: 6px; align-items: center;">
+            {% if r.has_dataset %}
+                <a href="{{ url_for('history_download', history_id=r.id) }}" class="button small" title="Download Dataset">CSV</a>
+            {% endif %}
+            
+            <form method="post" action="{{ url_for('history_activate', history_id=r.id) }}" style="display:inline;">
+                <button type="submit" class="button small secondary" title="Make Active Dataset">Use</button>
+            </form>
+
+            <form method="post" action="{{ url_for('history_delete_entry', history_id=r.id) }}" style="display:inline;" onsubmit="return confirm('Delete this record?');">
+                <button type="submit" class="button small danger">&times;</button>
+            </form>
+        </span>
+    </div>
+    {% endfor %}
+</section>
+
+<div class="history-actions" style="margin-top: 20px;">
+    <form method="post" action="{{ url_for('clear_history') }}" onsubmit="return confirm('Clear all training history? This cannot be undone.');">
+        <button type="submit" class="button danger">Clear history</button>
+    </form>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No training runs yet. Train a model to see it logged here.</p>
+</div>
+{% endif %}
+{% endblock %}

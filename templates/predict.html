@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">MODEL INFERENCE</p>
+    <h1>Make a prediction</h1>
+    <p>Model: <strong>{{ metadata.model_name }}</strong> · Target: <strong>{{ metadata.target }}</strong></p>
+</div>
+
+<section class="card narrow">
+<form method="post">
+    {% for feature in metadata.features %}
+        {% set info = metadata.feature_examples[feature] %}
+        <label for="{{ feature }}">{{ feature }}</label>
+
+        {% if info.type == "select" and info['values'] %}
+            <select name="{{ feature }}" id="{{ feature }}" required>
+                {% for value in info['values'] %}
+                    <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+        {% else %}
+            <input
+                type="number"
+                step="any"
+                name="{{ feature }}"
+                id="{{ feature }}"
+                value="{{ info.default if info.default is defined else '' }}"
+                required
+            >
+        {% endif %}
+    {% endfor %}
+
+    <button type="submit">Predict</button>
+</form>
+
+{% if prediction is not none %}
+<div class="prediction">
+    <span>Prediction</span>
+    <strong>{{ prediction }}</strong>
+</div>
+{% endif %}
+</section>
+{% endblock %}

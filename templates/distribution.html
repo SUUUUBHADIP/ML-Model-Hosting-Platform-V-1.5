@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">EXPLORATORY DATA ANALYSIS</p>
+    <h1>Moments & Skewness Analysis</h1>
+    <p>Higher-order statistical moments, shape indicators (&beta;₁, &beta;₂), and distribution curves.</p>
+</div>
+
+<div class="subnav" style="margin-bottom: 24px; display: flex; gap: 10px;">
+    <a href="{{ url_for('analyze') }}" class="button secondary small">Overview</a>
+    <a href="{{ url_for('analyze_distribution') }}" class="button small">Distribution & Moments</a>
+</div>
+
+<div class="card" style="margin-bottom: 24px; padding: 16px;">
+    <form method="get" action="{{ url_for('analyze_distribution') }}" style="display: flex; align-items: center; gap: 12px; margin: 0;">
+        <label for="col" style="font-weight: bold; margin: 0;">Select Numeric Feature:</label>
+        <select name="col" id="col" onchange="this.form.submit()" style="padding: 8px 12px; border-radius: 4px; font-size: 1rem;">
+            {% for c in numeric_cols %}
+                <option value="{{ c }}" {% if c == selected_col %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;">
+    
+    <!-- Moments Table -->
+    <div class="card" style="padding: 20px;">
+        <h3 style="margin-top: 0; margin-bottom: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+            Moments: <span style="color: #4a90e2;">{{ selected_col }}</span>
+        </h3>
+        
+        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid #ddd; background-color: rgba(0,0,0,0.02);">
+                    <th style="padding: 10px;">Metric</th>
+                    <th style="padding: 10px;">Value</th>
+                    <th style="padding: 10px;">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>Mean (&mu;)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.mean }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">1st Raw Moment</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>Std Deviation (&sigma;)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.std }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Dispersion</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>2nd Moment (<i>m</i>₂)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.m2 }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Variance</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>3rd Moment (<i>m</i>₃)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.m3 }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Asymmetry Measure</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>4th Moment (<i>m</i>₄)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.m4 }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Tail Heavy Weight</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>Skewness (&gamma;₁)</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.skewness }}</code></td>
+                    <td style="padding: 10px; font-size: 0.9em;">
+                        <span class="badge" style="background-color: {{ stats.shape_color }}; color: white;">
+                            {{ stats.shape_type }}
+                        </span>
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>&beta;₁ Coefficient</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.beta_1 }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Skewness Squared (&gamma;₁²)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>Excess Kurtosis</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.excess_kurtosis }}</code></td>
+                    <td style="padding: 10px; font-size: 0.9em;">
+                        {% if stats.excess_kurtosis > 0 %}
+                            <span class="badge info">Leptokurtic</span>
+                        {% else %}
+                            <span class="badge info">Platykurtic</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px;"><strong>&beta;₂ Coefficient</strong></td>
+                    <td style="padding: 10px;"><code>{{ stats.beta_2 }}</code></td>
+                    <td style="padding: 10px; color: #666; font-size: 0.9em;">Pearson Kurtosis (&gamma;₂ + 3)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- SVG Graph Profile Card with Density Curve Overlay -->
+    <div class="card" style="padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+            <h3 style="margin: 0;">Distribution Profile</h3>
+            <span style="font-size: 0.85em; font-weight: bold; color: {{ stats.shape_color }};">
+                ● Curve: {{ stats.shape_type }}
+            </span>
+        </div>
+        
+        <div style="width: 100%; background: #fafafa; border: 1px solid #eaeaea; border-radius: 6px; padding: 16px; box-sizing: border-box;">
+            <svg viewBox="0 0 500 260" width="100%" height="100%" style="overflow: visible;">
+                <!-- Gridlines -->
+                <line x1="40" y1="20" x2="480" y2="20" stroke="#eee" stroke-dasharray="4" />
+                <line x1="40" y1="70" x2="480" y2="70" stroke="#eee" stroke-dasharray="4" />
+                <line x1="40" y1="120" x2="480" y2="120" stroke="#eee" stroke-dasharray="4" />
+                <line x1="40" y1="170" x2="480" y2="170" stroke="#eee" stroke-dasharray="4" />
+                
+                <!-- Axes -->
+                <line x1="40" y1="220" x2="480" y2="220" stroke="#333" stroke-width="2" />
+                <line x1="40" y1="20" x2="40" y2="220" stroke="#333" stroke-width="2" />
+
+                <!-- Histogram Bars -->
+                {% set num_bars = histogram|length %}
+                {% set bar_width = 440 / num_bars %}
+                
+                {% for bar in histogram %}
+                    {% set bar_height = (bar.height_percent * 1.8) %}
+                    {% set x_pos = 40 + (loop.index0 * bar_width) %}
+                    {% set y_pos = 220 - bar_height %}
+                    
+                    <g class="bar-group">
+                        <rect 
+                            x="{{ x_pos + 1 }}" 
+                            y="{{ y_pos }}" 
+                            width="{{ bar_width - 2 }}" 
+                            height="{{ bar_height }}" 
+                            fill="#4a90e2" 
+                            rx="1"
+                            opacity="0.5"
+                            style="transition: all 0.2s ease;"
+                        >
+                            <title>Range: {{ bar.bin_start }} to {{ bar.bin_end }}&#10;Count: {{ bar.count }}</title>
+                        </rect>
+                    </g>
+                {% endfor %}
+
+                <!-- Density Overlay Path -->
+                {% if stats.density_path %}
+                    <path d="{{ stats.density_path }}" fill="none" stroke="{{ stats.shape_color }}" stroke-width="3" stroke-linecap="round" />
+                {% endif %}
+
+                <!-- Axis Labels -->
+                <text x="40" y="240" font-size="11" fill="#666" text-anchor="start">{{ histogram[0].bin_start }}</text>
+                <text x="480" y="240" font-size="11" fill="#666" text-anchor="end">{{ histogram[-1].bin_end }}</text>
+                <text x="260" y="255" font-size="11" fill="#333" text-anchor="middle" font-weight="bold">Feature Range Bins</text>
+            </svg>
+        </div>
+        
+        <p style="font-size: 0.85em; color: #777; margin-top: 12px; text-align: center;">
+            Bars represent sample counts; colored line shows smoothed distribution profile.
+        </p>
+    </div>
+</div>
+
+<style>
+    .bar-group rect:hover {
+        fill: #2c58a0 !important;
+        opacity: 0.9 !important;
+        cursor: pointer;
+    }
+    .badge {
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.82em;
+        font-weight: bold;
+        display: inline-block;
+    }
+    .badge.info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+</style>
+{% endblock %}

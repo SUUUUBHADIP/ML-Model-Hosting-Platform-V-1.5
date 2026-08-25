@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+
+    <p class="eyebrow">CSV → ANALYSIS → MODEL → PREDICTION</p>
+
+    <h1>
+        Turn a spreadsheet into a working model.
+    </h1>
+
+    <p>
+        Upload a CSV, analyse its structure and statistics,
+        clean missing values, train a model, then query the
+        trained model straight from the browser.
+    </p>
+
+</section>
+
+
+<div class="grid">
+
+    <!-- =====================================================
+         01 — UPLOAD
+         ===================================================== -->
+
+    <section class="card">
+
+        <h2>01 — Upload dataset</h2>
+
+        <form
+            action="{{ url_for('upload') }}"
+            method="post"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                type="file"
+                name="file"
+                accept=".csv"
+                required
+            >
+
+            <button type="submit">
+                Upload CSV
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- =====================================================
+         02 — ANALYZE
+         ===================================================== -->
+
+    <section class="card">
+
+        <h2>02 — Analyze dataset</h2>
+
+        {% if dataset_exists %}
+
+            <p>
+                Explore statistics, missing values,
+                correlations, column types, and more.
+            </p>
+
+            <a
+                class="button"
+                href="{{ url_for('analyze') }}"
+            >
+                Open analysis
+            </a>
+
+        {% else %}
+
+            <p>
+                Upload a dataset before analyzing it.
+            </p>
+
+            <a
+                class="button secondary"
+                href="{{ url_for('analyze') }}"
+            >
+                Open analysis
+            </a>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         03 — TRAIN
+         ===================================================== -->
+
+    <section class="card">
+
+        <h2>03 — Train model</h2>
+
+        {% if dataset_exists %}
+
+            <p>
+                Select a target, choose a model, and
+                train it on your dataset.
+            </p>
+
+            <a
+                class="button"
+                href="{{ url_for('train') }}"
+            >
+                Open training
+            </a>
+
+        {% else %}
+
+            <p>
+                Upload a dataset before training.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =====================================================
+         04 — PREDICT
+         ===================================================== -->
+
+    <section class="card">
+
+        <h2>04 — Predict</h2>
+
+        <p>
+            Enter feature values and the trained model
+            returns a prediction instantly.
+        </p>
+
+        {% if model_trained %}
+
+            <a
+                class="button secondary"
+                href="{{ url_for('predict') }}"
+            >
+                Open predictor
+            </a>
+
+        {% else %}
+
+            <p>
+                Train a model before making predictions.
+            </p>
+
+            <a
+                class="button secondary"
+                href="{{ url_for('predict') }}"
+            >
+                Open predictor
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- =========================================================
+     CURRENT DATASET
+     ========================================================= -->
+
+{% if columns %}
+
+<section class="card">
+
+    <h2>Current dataset</h2>
+
+    <p>
+        Columns detected:
+    </p>
+
+    <div class="tags">
+
+        {% for column in columns %}
+
+            <span>
+                {{ column }}
+            </span>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+{% endblock %}
