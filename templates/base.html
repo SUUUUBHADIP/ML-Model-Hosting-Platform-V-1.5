@@ -33,6 +33,7 @@
 
         <div class="nav-right">
 
+            {% if current_user.is_authenticated %}
             <ol class="pipeline">
 
                 <!-- 01 — Upload -->
@@ -109,6 +110,14 @@
                 History
             </a>
 
+            <!-- Log Out -->
+            <a
+                class="history-link"
+                href="{{ url_for('logout') }}"
+            >
+                Log Out
+            </a>
+            {% endif %}
 
             <!-- Creator -->
             <span class="creator-credit">

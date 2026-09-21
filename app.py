@@ -1,9 +1,17 @@
+#basic imports
+
 import json
 import os
 import sqlite3
 from datetime import datetime
 import re
 import traceback
+import numpy as np
+import pandas as pd
+import joblib
+
+#flask related imports
+
 from flask import (
     Flask, flash, g, redirect, 
     render_template, request, session, url_for, send_from_directory
@@ -12,27 +20,35 @@ from flask_login import (
     LoginManager, UserMixin, current_user, 
     login_required, login_user, logout_user
 )
-import joblib
-import numpy as np
-import pandas as pd
+
+#ml learning 
+
 from sklearn.ensemble import (
     GradientBoostingClassifier, GradientBoostingRegressor,
     RandomForestClassifier, RandomForestRegressor
 )
 from sklearn.linear_model import LinearRegression, LogisticRegression
+
 from sklearn.metrics import (
     accuracy_score, f1_score, mean_absolute_error,
     mean_squared_error, precision_score, r2_score, recall_score
 )
 from sklearn.model_selection import train_test_split
-from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.utils import secure_filename
-from werkzeug.exceptions import RequestEntityTooLarge
-import scipy.stats as stats
+
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder
+
+#security
+
+from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
+from werkzeug.exceptions import RequestEntityTooLarge
+
+#random
+
+import scipy.stats as stats
 
 
 # =========================================================
@@ -40,10 +56,10 @@ from sklearn.preprocessing import OneHotEncoder
 # =========================================================
 
 app = Flask(__name__)
-app.secret_key = 'super-secret-lab-notebook-key-change-in-production'
+app.secret_key = 'super-secret-lab-notebook-key-have-to-change-in-production'
 
 # Payload & Security Settings
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB limit
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # i.e 16 MB limit
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
@@ -63,9 +79,11 @@ app.config['DATABASE'] = DATABASE
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(MODEL_FOLDER, exist_ok=True)
 
+#def to check the extention of allowed files
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+#if the uploaded file is greator than MAX_CONTENT_LENGTH
 @app.errorhandler(RequestEntityTooLarge)
 def handle_file_size_error(e):
     flash('File size exceeds the maximum upload limit (16 MB).')
@@ -96,6 +114,8 @@ def load_user(user_id):
 # =========================================================
 # Database Helpers
 # =========================================================
+
+#_# SQL SUCKS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 @app.teardown_appcontext
 def close_db(error):
@@ -259,7 +279,10 @@ def upload():
         
         session['active_dataset'] = filename
         flash(f'Dataset "{filename}" uploaded successfully.')
+
+        #debating weather to redirect after uploading the csv... meh lets just redirect them as a quality of life.
         return redirect(url_for('analyze'))
+    
     else:
         flash('Please upload a valid CSV file.')
         return redirect(url_for('index'))
@@ -1073,7 +1096,30 @@ def clear_history():
     db.commit()
     flash('All training history cleared.')
     return redirect(url_for('history'))
+"""
+set debugging to true with t in caps, i can't cause shift just stopped working with tab button too...
+and i cant find a capital t to past there...
+if set to true any changes done to any file or code will reflect the website, if set to False it wont and you have to manually stop and restart the server.
+also the default port i set is 8000 but you can set any port
+unless it is being used by anything else.
+and yes to you future self this project is over with under a month and dont mess or add features.
+This project was built and finially concluded on 21:30 28/08/2026 with the following features;
+    1.takes a csv file for training an ml
+    2.can analyze the data of the csv
+    3.clean missing values + correlation + moments and skewness 
+    4.user!!!! yeah User seperation using sql as a data base
+    5.history!!!!! yeah!!! you can download the previous uploaded csv and use the model you trained again isnt that cool future self?
+This project had the following versions:
+    1. alpha- the proof of concept.
+    2. beta- the ui upgrade.
+    3. the offifical 1.0 with features 2,3 without moments and skewness.
+    4. 1.1 the minor ui update, where the background is effected by the cursor.
+    5. 1.5 the major backend upgrade where it has users and all upto date features mentioned above.
+and the projects ends here finially i am free from flask and now i can go to fask api peace out captain i {@_@}
+
+"""
 
 
+debugging = False
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8000, debug=True)
+    app.run(host='0.0.0.0', port=8000, debug=debugging)

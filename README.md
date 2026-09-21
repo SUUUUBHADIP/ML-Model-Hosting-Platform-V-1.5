@@ -5,17 +5,18 @@ A Flask-based machine-learning platform for uploading datasets, exploring and cl
 
 The project started as a simple CSV-to-model proof of concept and has evolved into an interactive, database-backed end-to-end machine-learning hosting system under **1,000 lines of Python**.
 
-> **Current release: v1.5-beta**
+> **Current release: v1.5**
 
 ---
 
-## What's New in v1.5-beta
+## What's New in v1.5
 
 * **Multi-User Authentication & Sessions**: SQLite-backed user accounts using `Flask-Login` and password hashing. Each user's datasets, trained models, and history logs are isolated into personal workspaces.
 * **Persistent Training History**: Training runs are stored in an SQLite `history` database rather than acting as a static log.
 * **Model Activation**: Users can switch active session models directly from the History tab, instantly loading historical model weights and preprocessing pipelines back into the prediction engine.
 * **Dataset Restoration & Downloads**: One-click dataset downloads (`.csv`) for any historical training run.
 * **JSON Metrics Serialization**: History records preserve full evaluation metrics across both classification and regression workflows.
+* **Moments and Skewness**: Now in analyze page there is a option to explore first 4 moments and data related to skewness of all int columns with a skewness graph
 
 ---
 
@@ -23,8 +24,8 @@ The project started as a simple CSV-to-model proof of concept and has evolved in
 
 ```text
 CSV Dataset ──► Upload ──► Analyze & Clean ──► Train Model ──► Evaluate ──► Database History
-                                                                │                │
-                                                                ▼                ▼
+                             ▼                                  │                │
+                            NEW PAGE                            ▼                ▼
                                                            Prediction ◄─── Activate Model
 The platform provides a lightweight, self-hosted web workspace for tabulating, cleaning, fitting, evaluating, and serving predictive ML models.
 
@@ -49,6 +50,7 @@ Most-frequent value replacement for boolean/categorical columns.
 
 Identifier column handling (ID, UUID, etc.) using UNKNOWN fallback.
 
+Finding first four moments and skewness of data of any integer column
 Machine Learning & Preprocessing
 Automated Problem Type Detection: Heuristic routing to classification or regression models based on target column properties.
 
@@ -92,6 +94,7 @@ ML-Model-Hosting-Platform-V-1.5-beta/
 │   ├── login.html
 │   ├── register.html
 │   ├── analyze.html
+    ├── distribution.html
 │   ├── train.html
 │   ├── results.html
 │   ├── predict.html
@@ -133,5 +136,8 @@ v1.1: UX polish, interactive graph-paper visual enhancements.
 
 v1.5-beta: Added SQLite user authentication, isolated user sessions, database-backed history tracking, historical dataset downloads, and instant model switching/activation.
 
+v1.5: Added moments and skenessm i.e distributin anlysis to analyze page, can show skewness of any int columns data on a graph, including the first four moments and related data.
+
 License
 Distributed under the MIT License.
+captain i over and out
